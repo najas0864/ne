@@ -1,0 +1,26 @@
+extends ../layout
+block content
+  .auth-layout
+    .auth-aside
+      p.eyebrow YOUR TABLE IS WAITING
+      h1 Great recipes start with a community.
+      p Save your favorites, share what you love, and learn from cooks just like you.
+    .form-panel
+      p.eyebrow GET STARTED
+      h2 Create your account
+      p.muted A few details and you're in.
+      if errors && errors.length
+        .form-errors
+          each error in errors
+            p= error.msg
+      form.stack-form(action="/auth/signup" method="POST")
+        label(for="name") Your name
+        input#name(type="text" name="name" required minlength="2" maxlength="60" value=form && form.name)
+        label(for="email") Email address
+        input#email(type="email" name="email" required autocomplete="email" value=form && form.email)
+        label(for="password") Password
+        input#password(type="password" name="password" required minlength="8" autocomplete="new-password")
+        p.field-hint Use at least 8 characters.
+        button.button.button-primary.button-full(type="submit") Create account
+      p.auth-switch Already have an account? <a href="/auth/login">Log in</a>
+      p.auth-switch Forgot your password? <a href="/auth/reset-password">Reset it</a>

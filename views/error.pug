@@ -1,0 +1,7 @@
+extends layout
+block content
+  .empty-state.error-state
+    p.eyebrow ERROR #{status || 500}
+    h1= title
+    p= message
+    a.button.button-primary(href="/") Back home

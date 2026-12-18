@@ -1,0 +1,46 @@
+extends layout
+block content
+  section.hero
+    .hero-copy
+      p.eyebrow THE COMMUNITY RECIPE BOOK
+      h1 Good food tastes<br>better <em>shared.</em>
+      p.hero-description Discover tried-and-loved recipes, share your kitchen wins, and help each other cook something wonderful.
+      .hero-actions
+        a.button.button-primary(href="/recipes") Explore recipes
+        if currentUser
+          a.button.button-secondary(href="/recipes/new") Share yours
+        else
+          a.button.button-secondary(href="/auth/signup") Join the community
+    .hero-art
+      img(src="../public/all-dish.png" alt="Fresh ingredients on a kitchen table")
+      .hero-note
+        span.note-icon ✳
+        div
+          strong Cook. Share. Repeat.
+          small A little inspiration for your next meal.
+  section.section-heading
+    div
+      p.eyebrow FRESH FROM THE COMMUNITY
+      h2 Recipes worth passing around
+    a.text-link(href="/recipes") View all recipes →
+  if recipes.length
+    .recipe-grid
+      each recipe in recipes
+        article.recipe-card
+          a.recipe-image(href=`/recipes/${recipe._id}`)
+            if recipe.image
+              img(src=recipe.image alt=recipe.title)
+            else
+              img(src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=700&q=80" alt="A prepared dish")
+            span.category-tag= recipe.category
+          .recipe-card-body
+            h3: a(href=`/recipes/${recipe._id}`)= recipe.title
+            p.card-description= recipe.description
+            .recipe-meta
+              span by #{recipe.author ? recipe.author.name : "Community member"}
+              span #{(recipe.prepMinutes || 0) + (recipe.cookMinutes || 0)} min
+  else
+    .empty-state
+      h3 Your next favorite recipe starts here.
+      p Be the first to share a dish with the community.
+      a.button.button-primary(href="/recipes/new") Share a recipe

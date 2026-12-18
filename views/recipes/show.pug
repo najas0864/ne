@@ -1,0 +1,125 @@
+extends ../layout
+block content
+  .recipe-detail
+    a.back-link(href="/recipes") ← All recipes
+    if recipe.hidden
+      .hidden-banner
+        if isAdmin
+          | This recipe is hidden from other users. Only admins and its author can see it.
+        else
+          | An admin has hidden this recipe. Only you and admins can see it.
+    .detail-hero
+      .detail-copy
+        span.category-tag= recipe.category
+        h1= recipe.title
+        p.detail-description= recipe.description
+        .recipe-meta.detail-meta
+          span By #{recipe.author ? recipe.author.name : "Community member"}
+          span #{(recipe.prepMinutes || 0) + (recipe.cookMinutes || 0)} min total
+          span #{visibleCount} review#{visibleCount===1 ? "" : "s"}
+        if currentUser && recipe.author && currentUser._id===recipe.author._id.toString()
+          .owner-actions
+            a.button.button-secondary(href=`/recipes/${recipe._id}/edit`) Edit recipe
+            form.inline(action=`/recipes/${recipe._id}?_method=DELETE` method="POST" onsubmit="return confirm('Delete this recipe and its reviews?')")
+              button.button.button-danger(type="submit") Delete
+        if isAdmin
+          .owner-actions
+            form.inline(action=`/admin/recipes/${recipe._id}/${recipe.hidden ? "unhide" : "hide"}` method="POST")
+              input(type="hidden" name="next" value=`/recipes/${recipe._id}`)
+              button.button(class=recipe.hidden ? "button-secondary" : "button-danger" type="submit")= recipe.hidden ? "Unhide recipe" : "Hide recipe from users"
+      .detail-image
+        if recipe.image
+          img(src=recipe.image alt=recipe.title)
+        else
+          img(src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1000&q=85" alt="A prepared dish")
+    .recipe-content-grid
+      section.content-section
+        h2 Ingredients
+        if recipe.ingredients && recipe.ingredients.length
+          ul.ingredient-list
+            each ingredient in recipe.ingredients
+              li= ingredient
+        else
+          p.muted No ingredients listed.
+        h2 Cooking instructions
+        .instructions= recipe.instructions
+      aside.recipe-facts
+        p.eyebrow RECIPE NOTES
+        .fact-row
+          span Prep time
+          strong #{recipe.prepMinutes || 0} min
+        .fact-row
+          span Cook time
+          strong #{recipe.cookMinutes || 0} min
+        .fact-row
+          span Category
+          strong= recipe.category
+        .fact-tip
+          strong Made it?
+          p Leave a helpful review so the next cook knows what to expect.
+    section.reviews-section#reviews
+      .section-heading
+        div
+          p.eyebrow COMMUNITY NOTES
+          h2 Reviews & replies
+        span.review-count #{visibleCount} review#{visibleCount===1 ? "" : "s"}
+      if currentUser && recipe.author && currentUser._id!==recipe.author._id.toString() && !myReview
+        .review-form-card
+          h3 Cooked this recipe?
+          p.muted Share what worked, what you changed, and how it tasted.
+          form.stack-form(action=`/recipes/${recipe._id}/reviews` method="POST")
+            label(for="rating") Your rating
+            select#rating(name="rating" required)
+              each n in [5,4,3,2,1]
+                option(value=n) #{n} / 5 #{n===5 ? "— Loved it" : n===1 ? "— Not for me" : ""}
+            label(for="reviewBody") Your review
+            textarea#reviewBody(name="body" required minlength="3" maxlength="2000" rows="4" placeholder="Tell the community how it went...")
+            button.button.button-primary(type="submit") Post review
+      else if !currentUser
+        p.signin-prompt <a href="/auth/login">Log in</a> to leave a review or reply.
+      if reviews.length
+        .review-list
+          each review in reviews
+            - const isReviewOwner = !!currentUser && !!review.author && currentUser._id === review.author._id.toString()
+            article.review-card(id=`review-${review._id}` class=review.hidden ? "is-hidden" : "")
+              if review.hidden
+                p.hidden-note
+                  if isReviewOwner
+                    | An admin has hidden this review. Only you and admins can see it.
+                  else
+                    | Hidden from other users.
+              .review-top
+                .avatar= (review.author.name || "U").charAt(0).toUpperCase()
+                .review-author
+                  strong= review.author.name
+                  small
+                    = review.createdAt.toLocaleDateString()
+                    if review.editedAt
+                      |  · edited
+                span.rating #{'★'.repeat(review.rating)}#{'☆'.repeat(5-review.rating)}
+              p.review-body= review.body
+              if isReviewOwner || isAdmin
+                .review-actions
+                  if isReviewOwner
+                    a.button.button-secondary.button-small(href=`/recipes/${recipe._id}/reviews/${review._id}/edit`) Edit review
+                  if isAdmin
+                    form.inline(action=`/admin/reviews/${review._id}/${review.hidden ? "unhide" : "hide"}` method="POST")
+                      input(type="hidden" name="next" value=`/recipes/${recipe._id}#review-${review._id}`)
+                      button.button.button-small(class=review.hidden ? "button-secondary" : "button-danger" type="submit")= review.hidden ? "Unhide" : "Hide from users"
+              if review.replies && review.replies.length
+                .replies
+                  each reply in review.replies
+                    .reply
+                      strong= reply.author ? reply.author.name : "Community member"
+                      small= reply.createdAt.toLocaleDateString()
+                      p= reply.body
+              if currentUser
+                details.reply-details
+                  summary Reply to this review
+                  form.reply-form(action=`/recipes/${recipe._id}/reviews/${review._id}/replies` method="POST")
+                    textarea(name="body" required minlength="2" maxlength="1000" rows="2" placeholder="Add a thoughtful reply...")
+                    button.button.button-secondary(type="submit") Send reply
+      else
+        .empty-state.small-empty
+          h3 Be the first to review this recipe.
+          p Honest, kind feedback helps everyone cook better.

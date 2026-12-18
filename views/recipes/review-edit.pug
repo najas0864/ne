@@ -1,0 +1,19 @@
+extends ../layout
+block content
+  .narrow-page
+    a.back-link(href=`/recipes/${recipe._id}#review-${review._id}`) ← Back to recipe
+    p.eyebrow YOUR REVIEW
+    h1 Edit your review
+    p.muted For #{recipe.title}
+    if errors && errors.length
+      .form-errors
+        each error in errors
+          p= error.msg
+    form.stack-form.form-card(action=`/recipes/${recipe._id}/reviews/${review._id}?_method=PUT` method="POST")
+      label(for="rating") Your rating
+      select#rating(name="rating" required)
+        each n in [5,4,3,2,1]
+          option(value=n selected=review.rating===n) #{n} / 5 #{n===5 ? "— Loved it" : n===1 ? "— Not for me" : ""}
+      label(for="reviewBody") Your review
+      textarea#reviewBody(name="body" required minlength="3" maxlength="2000" rows="6")= review.body
+      button.button.button-primary(type="submit") Save changes

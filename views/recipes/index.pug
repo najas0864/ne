@@ -1,0 +1,41 @@
+extends ../layout
+block content
+  .page-intro
+    p.eyebrow THE RECIPE COLLECTION
+    h1 Find your next favorite.
+    p Browse community recipes, filter by meal, or search for an ingredient.
+  form.filter-bar(action="/recipes" method="GET")
+    .search-field
+      span ⌕
+      input(type="search" name="q" placeholder="Search recipes or ingredients..." value=filters.q)
+    select(name="category" aria-label="Filter by category")
+      option(value="") All categories
+      each cat in ["Breakfast","Lunch","Dinner","Dessert","Snack","Drinks","Other"]
+        option(value=cat selected=filters.category===cat)= cat
+    select(name="sort" aria-label="Sort recipes")
+      option(value="newest" selected=filters.sort!=="oldest") Newest first
+      option(value="oldest" selected=filters.sort==="oldest") Oldest first
+    button.button.button-primary(type="submit") Search
+    if filters.q || filters.category
+      a.clear-link(href="/recipes") Clear
+  if recipes.length
+    .recipe-grid
+      each recipe in recipes
+        article.recipe-card
+          a.recipe-image(href=`/recipes/${recipe._id}`)
+            if recipe.image
+              img(src=recipe.image alt=recipe.title)
+            else
+              img(src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=700&q=80" alt="A prepared dish")
+            span.category-tag= recipe.category
+          .recipe-card-body
+            h3: a(href=`/recipes/${recipe._id}`)= recipe.title
+            p.card-description= recipe.description
+            .recipe-meta
+              span by #{recipe.author ? recipe.author.name : "Community member"}
+              span #{stats[recipe._id.toString()] ? `${stats[recipe._id.toString()].average} ★ · ${stats[recipe._id.toString()].count} reviews` : "No reviews yet"}
+  else
+    .empty-state
+      h2 No recipes found
+      p Try a different search term or category.
+      a.text-link(href="/recipes") Reset filters →

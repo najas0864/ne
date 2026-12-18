@@ -1,0 +1,101 @@
+extends ../layout
+block content
+  .page-intro
+    p.eyebrow ADMIN
+    h1 Moderation dashboard
+    p Hide recipes or reviews from the community. Hidden items stay visible to the person who wrote them and to admins.
+  .dashboard-stats.admin-stats
+    .stat-card
+      strong= stats.users
+      span Members
+    .stat-card
+      strong= stats.recipeTotal
+      span Recipes
+    .stat-card
+      strong= stats.reviewTotal
+      span Reviews
+    .stat-card
+      strong= stats.hiddenRecipes
+      span Hidden recipes
+    .stat-card
+      strong= stats.hiddenReviews
+      span Hidden reviews
+  nav.admin-tabs
+    a(href="/admin?tab=recipes" class=tab==="recipes" ? "active" : "") Recipes
+    a(href="/admin?tab=reviews" class=tab==="reviews" ? "active" : "") Reviews
+  form.filter-bar(action="/admin" method="GET")
+    input(type="hidden" name="tab" value=tab)
+    .search-field
+      span ⌕
+      input(type="search" name="q" placeholder=tab==="recipes" ? "Search recipe titles..." : "Search review text..." value=q)
+    select(name="status" aria-label="Filter by status")
+      option(value="all" selected=status==="all") All
+      option(value="visible" selected=status==="visible") Visible
+      option(value="hidden" selected=status==="hidden") Hidden
+    button.button.button-primary(type="submit") Filter
+    if q || status !== "all"
+      a.clear-link(href=`/admin?tab=${tab}`) Clear
+  if tab === "recipes"
+    if recipes.length
+      .table-wrap
+        table.admin-table
+          thead
+            tr
+              th Recipe
+              th Author
+              th Posted
+              th Status
+              th
+          tbody
+            each recipe in recipes
+              tr
+                td: a.text-link(href=`/recipes/${recipe._id}`)= recipe.title
+                td= recipe.author ? recipe.author.name : "Deleted user"
+                td= recipe.createdAt.toLocaleDateString()
+                td
+                  if recipe.hidden
+                    span.status-pill.is-hidden Hidden
+                  else
+                    span.status-pill Visible
+                td.actions
+                  form.inline(action=`/admin/recipes/${recipe._id}/${recipe.hidden ? "unhide" : "hide"}` method="POST")
+                    input(type="hidden" name="next" value=`/admin?tab=recipes&status=${status}&q=${encodeURIComponent(q)}`)
+                    button.button.button-small(class=recipe.hidden ? "button-secondary" : "button-danger" type="submit")= recipe.hidden ? "Unhide" : "Hide"
+    else
+      .empty-state.small-empty
+        h3 No recipes match.
+  else
+    if reviews.length
+      .table-wrap
+        table.admin-table
+          thead
+            tr
+              th Review
+              th Recipe
+              th Author
+              th Status
+              th
+          tbody
+            each review in reviews
+              tr
+                td.review-cell
+                  span.rating #{'★'.repeat(review.rating)}#{'☆'.repeat(5-review.rating)}
+                  p= review.body.length > 140 ? review.body.slice(0, 140) + "…" : review.body
+                td
+                  if review.recipe
+                    a.text-link(href=`/recipes/${review.recipe._id}#review-${review._id}`)= review.recipe.title
+                  else
+                    | Deleted recipe
+                td= review.author ? review.author.name : "Deleted user"
+                td
+                  if review.hidden
+                    span.status-pill.is-hidden Hidden
+                  else
+                    span.status-pill Visible
+                td.actions
+                  form.inline(action=`/admin/reviews/${review._id}/${review.hidden ? "unhide" : "hide"}` method="POST")
+                    input(type="hidden" name="next" value=`/admin?tab=reviews&status=${status}&q=${encodeURIComponent(q)}`)
+                    button.button.button-small(class=review.hidden ? "button-secondary" : "button-danger" type="submit")= review.hidden ? "Unhide" : "Hide"
+    else
+      .empty-state.small-empty
+        h3 No reviews match.

@@ -1,0 +1,53 @@
+extends ../layout
+block content
+  .profile-header
+    .profile-avatar= (profile.name || "U").charAt(0).toUpperCase()
+    .profile-main
+      p.eyebrow YOUR COOKING SPACE
+      h1= profile.name
+      p.profile-bio= profile.bio || "This cook hasn't added a bio yet."
+      p.muted Member since #{profile.createdAt.toLocaleDateString()}
+    if isOwner
+      a.button.button-secondary(href=`/profile/${profile._id}/edit`) Edit profile
+      form.inline(action="/auth/logout" method="POST")
+        button.nav-button(type="submit") Log out
+  .dashboard-stats
+    .stat-card
+      strong= recipes.length
+      span Recipes shared
+    .stat-card
+      strong= reviewCount
+      span Reviews written
+    .stat-card
+      strong= recipes.reduce((sum, r) => sum + (r.prepMinutes || 0) + (r.cookMinutes || 0), 0)
+      span Total recipe minutes
+  .section-heading
+    div
+      p.eyebrow YOUR COLLECTION
+      h2= isOwner ? "Your recipes" : `${profile.name}'s recipes`
+    if isOwner
+      a.button.button-primary(href="/recipes/new") + Share a recipe
+  if recipes.length
+    .recipe-grid
+      each recipe in recipes
+        article.recipe-card
+          a.recipe-image(href=`/recipes/${recipe._id}`)
+            if recipe.image
+              img(src=recipe.image alt=recipe.title)
+            else
+              img(src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=700&q=80" alt="A prepared dish")
+            span.category-tag= recipe.category
+            if recipe.hidden
+              span.hidden-tag Hidden
+          .recipe-card-body
+            h3: a(href=`/recipes/${recipe._id}`)= recipe.title
+            p.card-description= recipe.description
+            .recipe-meta
+              span Published #{recipe.createdAt.toLocaleDateString()}
+              span #{(recipe.prepMinutes || 0) + (recipe.cookMinutes || 0)} min
+  else
+    .empty-state
+      h3 No recipes here yet.
+      if isOwner
+        p Share your first recipe and start building your collection.
+        a.button.button-primary(href="/recipes/new") Share a recipe

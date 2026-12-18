@@ -1,0 +1,35 @@
+extends ../layout
+block content
+  .narrow-page
+    a.back-link(href=editing ? `/recipes/${recipe._id}` : "/recipes") ← Back
+    p.eyebrow FROM YOUR KITCHEN
+    h1= editing ? "Make it even better." : "Share something delicious."
+    p.muted Add the details so other cooks can recreate your dish.
+    if errors && errors.length
+      .form-errors
+        each error in errors
+          p= error.msg
+    form.stack-form.form-card(action=editing ? `/recipes/${recipe._id}?_method=PUT` : "/recipes" method="POST" enctype="multipart/form-data")
+      label(for="title") Recipe title
+      input#title(type="text" name="title" required minlength="3" maxlength="120" value=recipe.title)
+      label(for="description") Short description
+      textarea#description(name="description" required minlength="10" maxlength="1500" rows="3")= recipe.description
+      .two-fields
+        div
+          label(for="category") Category
+          select#category(name="category")
+            each cat in ["Breakfast","Lunch","Dinner","Dessert","Snack","Drinks","Other"]
+              option(value=cat selected=(recipe.category || "Other")===cat)= cat
+        div
+          label(for="prepMinutes") Prep time (minutes)
+          input#prepMinutes(type="number" name="prepMinutes" min="0" max="1440" value=recipe.prepMinutes || 0)
+        div
+          label(for="cookMinutes") Cook time (minutes)
+          input#cookMinutes(type="number" name="cookMinutes" min="0" max="1440" value=recipe.cookMinutes || 0)
+      label(for="ingredients") Ingredients <span class="label-note">One ingredient per line</span>
+      textarea#ingredients(name="ingredients" rows="6" placeholder="2 cups flour&#10;1 tsp salt")= Array.isArray(recipe.ingredients) ? recipe.ingredients.join("\n") : (recipe.ingredients || "")
+      label(for="instructions") Instructions
+      textarea#instructions(name="instructions" required minlength="10" maxlength="10000" rows="8" placeholder="Step 1...")= recipe.instructions
+      label(for="image") Recipe photo <span class="label-note">JPG, PNG, WEBP or GIF · max 4 MB</span>
+      input#image(type="file" name="image" accept="image/jpeg,image/png,image/webp,image/gif")
+      button.button.button-primary(type="submit")= editing ? "Save changes" : "Publish recipe"

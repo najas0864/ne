@@ -1,0 +1,23 @@
+extends ../layout
+block content
+  .auth-layout
+    .auth-aside
+      p.eyebrow WELCOME BACK
+      h1 Your next delicious idea is waiting.
+      p Find your saved inspiration in the community and see what everyone is cooking.
+    .form-panel
+      p.eyebrow GOOD TO SEE YOU
+      h2 Log in
+      p.muted Pick up where you left off.
+      if errors && errors.length
+        .form-errors
+          each error in errors
+            p= error.msg
+      form.stack-form(action="/auth/login" method="POST")
+        label(for="email") Email address
+        input#email(type="email" name="email" required autocomplete="email" value=form && form.email)
+        label(for="password") Password
+        input#password(type="password" name="password" required autocomplete="current-password")
+        button.button.button-primary.button-full(type="submit") Log in
+      p.auth-switch Don't have an account? <a href="/auth/signup">Sign up</a>
+      p.auth-switch Forgot your password? <a href="/auth/reset-password">Reset it</a>

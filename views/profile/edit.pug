@@ -1,0 +1,18 @@
+extends ../layout
+block content
+  .narrow-page
+    a.back-link(href=`/profile/${profile._id}`) ← Back to profile
+    p.eyebrow YOUR PROFILE
+    h1 A little about you.
+    if errors && errors.length
+      .form-errors
+        each error in errors
+          p= error.msg
+    form.stack-form.form-card(action=`/profile/${profile._id}/edit` method="POST")
+      label(for="name") Display name
+      input#name(type="text" name="name" required minlength="2" maxlength="60" value=profile.name)
+      label(for="bio") Bio
+      textarea#bio(name="bio" maxlength="500" rows="5" placeholder="What do you love cooking?")= profile.bio
+      button.button.button-primary(type="submit") Save profile
+    form.form-card
+      p.auth-switch Want to change your password? <a href="/auth/reset-password">Reset password</a>

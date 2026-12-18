@@ -1,0 +1,31 @@
+doctype html
+html(lang="en")
+  head
+    meta(charset="utf-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1")
+    meta(name="description" content="Share recipes, discover new dishes, and exchange helpful reviews.")
+    title #{title || "Savor"} · Savor
+    link(rel="shortcut icon", href="favicon.svg", type="image/x-icon")
+    link(rel="preconnect" href="https://fonts.googleapis.com")
+    link(rel="preconnect" href="https://fonts.gstatic.com" crossorigin)
+    link(href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet")
+    link(rel="stylesheet" href="/style.css")
+  body
+    header.site-header
+      a.brand(href="/") Savor<span>.</span>
+      nav.main-nav
+        a(href="/recipes") Explore
+        if currentUser
+          a(href="/recipes/new") Share a recipe
+          a(href=`/profile/${currentUser._id}`) Profile
+          if currentUser.role === "admin"
+            a(href="/admin") Admin
+        else
+          a(href="/auth/login") Log in
+          a.nav-cta(href="/auth/signup") Join Savor
+    main.container
+      if flash
+        .flash(class=flash.type)= flash.message
+      block content
+    footer.site-footer
+      p © #{new Date().getFullYear()} Savor. Made for people who love good food.
